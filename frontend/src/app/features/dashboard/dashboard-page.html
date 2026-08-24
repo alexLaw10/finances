@@ -1,0 +1,287 @@
+<header class="page-header">
+  <div>
+    <h1>Painel financeiro</h1>
+    <p class="subtitle">Resumo das despesas de {{ mes() }}</p>
+  </div>
+
+  <label class="field">
+    <span>Mês</span>
+    <input type="month" [value]="mes()" (change)="onMesChange($any($event.target).value)" />
+  </label>
+</header>
+
+@if (carregando()) {
+  <p class="hint">Carregando resumo…</p>
+}
+
+@if (erro()) {
+  <p class="hint error">{{ erro() }}</p>
+}
+
+@if (resumo(); as r) {
+  @if (temAtraso()) {
+    <div class="alert-banner">
+      <span class="badge-alert">Alerta</span>
+      Você tem {{ r.totalEmAtraso | currency: 'BRL' }} em despesas <strong>em atraso</strong> este mês.
+      <a routerLink="/despesas">Ver despesas →</a>
+    </div>
+  }
+
+  <section class="cards">
+    <article class="card">
+      <span class="card-label">Fixas do mês</span>
+      <strong class="card-value">{{ r.totalFixas | currency: 'BRL' }}</strong>
+    </article>
+
+    <article class="card">
+      <span class="card-label">Cartões do mês</span>
+      <strong class="card-value">{{ r.totalCartoes | currency: 'BRL' }}</strong>
+    </article>
+
+    <article class="card highlight">
+      <span class="card-label">Total do mês</span>
+      <strong class="card-value">{{ r.totalGeral | currency: 'BRL' }}</strong>
+      <span class="card-hint">{{ r.quantidadeItens }} itens</span>
+    </article>
+  </section>
+
+  <section class="cards">
+    <article class="card success">
+      <span class="card-label">Pago</span>
+      <strong class="card-value">{{ r.totalPago | currency: 'BRL' }}</strong>
+    </article>
+
+    <article class="card warning">
+      <span class="card-label">Pendente</span>
+      <strong class="card-value">{{ r.totalPendente | currency: 'BRL' }}</strong>
+    </article>
+
+    <article class="card danger">
+      <span class="card-label">Em atraso</span>
+      <strong class="card-value">{{ r.totalEmAtraso | currency: 'BRL' }}</strong>
+    </article>
+  </section>
+
+  <section class="cards">
+    <article class="card">
+      <span class="card-label">Salário CLT</span>
+      <strong class="card-value">{{ r.salarioClt | currency: 'BRL' }}</strong>
+      <span class="card-hint">Fixo por enquanto — vem da tela de perfil no futuro</span>
+    </article>
+
+    <article class="card">
+      <span class="card-label">Salário PJ</span>
+      <strong class="card-value">{{ r.salarioPj | currency: 'BRL' }}</strong>
+      <span class="card-hint">Fixo por enquanto — vem da tela de perfil no futuro</span>
+    </article>
+
+    <article class="card" [class.danger]="r.saldoClt < 0" [class.success]="r.saldoClt >= 0">
+      <span class="card-label">Saldo CLT</span>
+      <strong class="card-value">{{ r.saldoClt | currency: 'BRL' }}</strong>
+      <span class="card-hint">
+        @if (r.saldoClt < 0) {
+          Suas contas do mês já passaram do salário CLT
+        } @else {
+          {{ r.gastoClt | currency: 'BRL' }} gastos de {{ r.salarioClt | currency: 'BRL' }}
+        }
+      </span>
+    </article>
+  </section>
+
+  <div class="block-header">
+    <h2>Patrimônio</h2>
+    <div class="block-header-actions">
+      <button type="button" class="btn-olho" (click)="abrirNovoPatrimonio()">+ Novo item</button>
+      <button
+        type="button"
+        class="btn-olho"
+        [attr.aria-label]="valoresVisiveis() ? 'Esconder valores' : 'Mostrar valores'"
+        [attr.aria-pressed]="valoresVisiveis()"
+        (click)="alternarVisibilidade()"
+      >
+        @if (valoresVisiveis()) {
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          Ocultar
+        } @else {
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a20.3 20.3 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a20.3 20.3 0 0 1-2.65 3.9M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+            <line x1="1" y1="1" x2="23" y2="23" />
+          </svg>
+          Mostrar
+        }
+      </button>
+    </div>
+  </div>
+
+  @if (carregandoPatrimonio()) {
+    <p class="hint">Carregando patrimônio…</p>
+  }
+
+  @if (erroPatrimonio()) {
+    <p class="hint error">{{ erroPatrimonio() }}</p>
+  }
+
+  @if (!carregandoPatrimonio() && !erroPatrimonio()) {
+    @if (patrimonioItens().length === 0) {
+      <p class="hint">Nenhum item de patrimônio cadastrado ainda.</p>
+    } @else {
+      <section class="cards">
+        @for (item of patrimonioItens(); track item.id) {
+          <article class="card patrimonio-card">
+            <span class="card-label">{{ item.nome }}</span>
+            <strong class="card-value">
+              {{ valoresVisiveis() ? (item.valorAtual | currency: 'BRL') : '••••••' }}
+            </strong>
+            <span class="card-hint">
+              Meta: {{ item.metaMensal | currency: 'BRL' }}/mês ({{ item.percentualDoSalarioClt }}% do CLT)
+            </span>
+            @if (item.metaTotal) {
+              <div class="progresso">
+                <div class="barra">
+                  <div class="preenchido" [style.width.%]="item.percentualMetaTotalAtingido"></div>
+                </div>
+                <span class="progresso-texto">
+                  {{ item.percentualMetaTotalAtingido }}% de {{ item.metaTotal | currency: 'BRL' }}
+                </span>
+              </div>
+            }
+            <div class="card-actions">
+              <button type="button" (click)="abrirEdicaoPatrimonio(item)">Editar</button>
+              <button type="button" class="danger" (click)="excluirPatrimonio(item)">Excluir</button>
+            </div>
+          </article>
+        }
+      </section>
+    }
+  }
+
+  <section class="table-block">
+    <div class="block-header">
+      <h2>Dívidas grandes</h2>
+      <a routerLink="/dividas">Ver dívidas →</a>
+    </div>
+
+    @if (carregandoDividas()) {
+      <p class="hint">Carregando dívidas…</p>
+    } @else if (erroDividas()) {
+      <p class="hint error">{{ erroDividas() }}</p>
+    } @else if (dividas().length === 0) {
+      <p class="hint">Nenhuma dívida cadastrada.</p>
+    } @else {
+      @if (proximaDivida(); as proxima) {
+        <p class="mini-alert">
+          Próximo vencimento: <strong>{{ proxima.divida.nome }}</strong> em {{ proxima.vencimento | date: 'dd/MM/yyyy' }}
+          ({{ proxima.divida.fonte }}).
+        </p>
+      }
+
+      <div class="dividas-lista">
+        @for (item of dividasPorValor(); track item.id) {
+          <div class="divida-item">
+            <div>
+              <span class="descricao">{{ item.nome }}</span>
+              <span class="tag" [class.comjuros]="item.comJuros">
+                {{ item.comJuros ? 'Com juros' : 'Sem juros' }}
+              </span>
+            </div>
+            <div class="valor-linha">
+              <strong>
+                {{ estaDividaVisivel(item.id) ? (item.valorTotal | currency: 'BRL') : '••••••' }}
+              </strong>
+              <app-olho-toggle
+                [visivel]="estaDividaVisivel(item.id)"
+                (alternar)="alternarVisibilidadeDivida(item.id)"
+              />
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="total-dividas-linha">
+        <strong class="total-dividas">
+          Total: {{ totalDividasVisivel() ? (totalDividas() | currency: 'BRL') : '••••••' }}
+        </strong>
+        <app-olho-toggle [visivel]="totalDividasVisivel()" (alternar)="alternarVisibilidadeTotalDividas()" />
+      </div>
+    }
+  </section>
+
+  <section class="table-block">
+    <div class="block-header">
+      <h2>Projetos</h2>
+      <a routerLink="/projetos">Ver projetos →</a>
+    </div>
+
+    @if (carregandoProjetos()) {
+      <p class="hint">Carregando projetos…</p>
+    } @else if (erroProjetos()) {
+      <p class="hint error">{{ erroProjetos() }}</p>
+    } @else if (projetos().length === 0) {
+      <p class="hint">Nenhum projeto cadastrado.</p>
+    } @else {
+      <p class="mini-alert">{{ projetosAtivos().length }} de {{ projetos().length }} projetos ativos.</p>
+
+      <div class="dividas-lista">
+        @for (item of projetos(); track item.id) {
+          <div class="divida-item">
+            <div>
+              <span class="descricao">{{ item.nome }}</span>
+              <span class="tag">{{ tipoProjetoLabel[item.tipo] }}</span>
+            </div>
+            <span class="badge" [class]="item.status.toLowerCase()">{{ statusProjetoLabel[item.status] }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="table-block">
+    <div class="block-header">
+      <h2>Pendências</h2>
+      <a routerLink="/despesas">Ver todas as despesas →</a>
+    </div>
+
+    @if (r.pendencias.length === 0) {
+      <p class="hint">Nenhuma pendência — tudo pago este mês. 🎉</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Fonte</th>
+            <th>Vencimento</th>
+            <th>Valor</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of r.pendencias; track item.id) {
+            <tr>
+              <td>
+                <div class="descricao">{{ item.descricao }}</div>
+                @if (item.observacao) {
+                  <div class="observacao">{{ item.observacao }}</div>
+                }
+              </td>
+              <td>{{ item.fonte }}</td>
+              <td>{{ item.dataVencimento ? (item.dataVencimento | date: 'dd/MM/yyyy') : '—' }}</td>
+              <td>{{ item.valor | currency: 'BRL' }}</td>
+              <td><span class="badge" [class]="item.status.toLowerCase()">{{ statusLabel[item.status] }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}
+
+@if (mostrarFormPatrimonio()) {
+  <app-patrimonio-form
+    [item]="patrimonioEmEdicao()"
+    (salvar)="salvarPatrimonio($event)"
+    (cancelar)="fecharFormPatrimonio()"
+  />
+}

@@ -1,0 +1,70 @@
+<header class="page-header">
+  <div>
+    <h1>Dívidas grandes</h1>
+    <p class="subtitle">Plano de pagamento, progresso e cronograma de quitação</p>
+  </div>
+  <button class="btn-primary" type="button" (click)="abrirNova()">+ Nova dívida</button>
+</header>
+
+@if (carregando()) {
+  <p class="hint">Carregando dívidas…</p>
+}
+
+@if (erro()) {
+  <p class="hint error">{{ erro() }}</p>
+}
+
+@if (!carregando() && !erro()) {
+  @if (dividas().length === 0) {
+    <p class="hint">Nenhuma dívida cadastrada ainda.</p>
+  } @else {
+    <div class="grid">
+      @for (item of dividas(); track item.id) {
+        <article class="card">
+          <div class="card-top">
+            <div>
+              <h3>{{ item.nome }}</h3>
+              <span class="tag" [class.comjuros]="item.comJuros">
+                {{ item.comJuros ? 'Com juros' : 'Sem juros' }}
+              </span>
+            </div>
+            <div class="valor-linha">
+              <strong class="valor">
+                {{ estaVisivel(item.id) ? (item.valorTotal | currency: 'BRL') : '••••••' }}
+              </strong>
+              <app-olho-toggle [visivel]="estaVisivel(item.id)" (alternar)="alternarVisibilidade(item.id)" />
+            </div>
+          </div>
+
+          @if (item.totalParcelas > 0) {
+            <div class="progresso">
+              <div class="barra">
+                <div class="preenchido" [style.width.%]="progresso(item)"></div>
+              </div>
+            </div>
+          }
+
+          <p class="progresso-texto">{{ progressoTexto(item) }}</p>
+
+          <div class="card-actions">
+            @if (item.parcelas.length > 0) {
+              <button type="button" class="ver-itens" (click)="abrirDetalhe(item)">
+                Ver parcelas ({{ item.parcelas.length }})
+              </button>
+            }
+            <button type="button" (click)="abrirEdicao(item)">Editar</button>
+            <button type="button" class="danger" (click)="excluir(item)">Excluir</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+}
+
+@if (dividaDetalhe(); as divida) {
+  <app-divida-detalhe [divida]="divida" (fechar)="fecharDetalhe()" />
+}
+
+@if (mostrarForm()) {
+  <app-divida-form [divida]="dividaEmEdicao()" (salvar)="salvar($event)" (cancelar)="fecharForm()" />
+}

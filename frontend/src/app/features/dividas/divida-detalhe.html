@@ -1,0 +1,43 @@
+<div class="backdrop" (click)="fechar.emit()">
+  <div class="dialog" (click)="$event.stopPropagation()">
+    <div class="cabecalho">
+      <div>
+        <h2>{{ divida().nome }}</h2>
+        <span class="tag" [class.comjuros]="divida().comJuros">
+          {{ divida().comJuros ? 'Com juros' : 'Sem juros' }}
+        </span>
+      </div>
+      <button type="button" class="btn-fechar" (click)="fechar.emit()" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="totais">
+      <span><strong>{{ divida().valorTotal | currency: 'BRL' }}</strong> no total</span>
+      <span>{{ divida().parcelasPagas }} de {{ divida().totalParcelas }} parcelas pagas</span>
+    </div>
+
+    <div class="tabela-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Vencimento</th>
+            <th>Valor</th>
+            <th>Fonte</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of divida().parcelas; track $index) {
+            <tr>
+              <td>{{ p.vencimento | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ p.valor | currency: 'BRL' }}</td>
+              <td>{{ p.fonte }}</td>
+              <td>
+                <span class="badge" [class.paga]="p.paga">{{ p.paga ? 'Paga' : 'Pendente' }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

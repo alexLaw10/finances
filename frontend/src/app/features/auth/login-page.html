@@ -1,0 +1,26 @@
+<div class="auth-page">
+  <form class="auth-card" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <h1>Finanças</h1>
+    <p class="subtitle">Entre com sua conta</p>
+
+    <label class="field">
+      <span>E-mail</span>
+      <input type="email" formControlName="email" placeholder="voce@exemplo.com" autocomplete="email" />
+    </label>
+
+    <label class="field">
+      <span>Senha</span>
+      <input type="password" formControlName="senha" autocomplete="current-password" />
+    </label>
+
+    @if (erro()) {
+      <p class="aviso-formulario-invalido">{{ erro() }}</p>
+    }
+
+    <button type="submit" class="btn-primary" [disabled]="enviando()">
+      {{ enviando() ? 'Entrando…' : 'Entrar' }}
+    </button>
+
+    <p class="link-secundario">Não tem conta? <a routerLink="/registro">Criar conta</a></p>
+  </form>
+</div>

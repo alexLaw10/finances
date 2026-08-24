@@ -1,0 +1,53 @@
+<div class="backdrop" (click)="fechar.emit()">
+  <div class="dialog" (click)="$event.stopPropagation()">
+    <div class="cabecalho">
+      <div>
+        <h2>{{ comparacao().titulo }}</h2>
+        @if (comparacao().observacao) {
+          <p class="observacao">{{ comparacao().observacao }}</p>
+        }
+      </div>
+      <button type="button" class="btn-fechar" (click)="fechar.emit()" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="totais">
+      <span><strong>{{ comparacao().totalGeral | currency: 'BRL' }}</strong> no total</span>
+      <span>{{ comparacao().totalComprado | currency: 'BRL' }} já gasto</span>
+      <span>{{ comparacao().totalPendente | currency: 'BRL' }} faltando</span>
+    </div>
+
+    <div class="tabela-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Item</th>
+            <th>Valor</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of comparacao().itens; track $index) {
+            <tr [class.comprado]="item.comprado">
+              <td>
+                <input
+                  type="checkbox"
+                  [checked]="item.comprado"
+                  [attr.aria-label]="'Marcar ' + item.nome + ' como comprado'"
+                  (change)="alternarItem.emit({ item, indice: $index })"
+                />
+              </td>
+              <td class="nome">{{ item.nome }}</td>
+              <td>{{ item.valor | currency: 'BRL' }}</td>
+              <td>
+                @if (item.link) {
+                  <a [href]="item.link" target="_blank" rel="noopener noreferrer">Ver</a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

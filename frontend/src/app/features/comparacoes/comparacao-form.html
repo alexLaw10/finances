@@ -1,0 +1,67 @@
+<div class="backdrop" (click)="cancelar.emit()">
+  <form class="dialog" [formGroup]="form" (click)="$event.stopPropagation()" (ngSubmit)="onSubmit()">
+    <h2>{{ titulo() }}</h2>
+
+    <label class="field">
+      <span>Título do bloco</span>
+      <input type="text" formControlName="titulo" placeholder="Ex: Moto CRF" />
+    </label>
+
+    <label class="field">
+      <span>Observação (opcional)</span>
+      <input type="text" formControlName="observacao" placeholder="Ex: Peças pra montar a CRF 230" />
+    </label>
+
+    <div class="itens">
+      <div class="itens-header">
+        <span>Itens</span>
+        <button type="button" class="btn-ghost small" (click)="adicionarItem()">+ Adicionar item</button>
+      </div>
+
+      @for (linha of itens.controls; track $index) {
+        <div class="item-row" [formGroup]="linha">
+          <input
+            type="text"
+            formControlName="nome"
+            [attr.aria-label]="'Nome do item ' + ($index + 1)"
+            placeholder="Nome do item"
+          />
+          <input
+            type="text"
+            formControlName="valor"
+            appMascaraMoeda
+            [attr.aria-label]="'Valor do item ' + ($index + 1)"
+            placeholder="R$ 0,00"
+          />
+          <input
+            type="url"
+            formControlName="link"
+            [attr.aria-label]="'Link do item ' + ($index + 1)"
+            placeholder="Link da compra (opcional)"
+          />
+          <label class="checkbox small" [attr.aria-label]="'Comprado o item ' + ($index + 1)">
+            <input type="checkbox" formControlName="comprado" />
+            <span>Comprado</span>
+          </label>
+          <button
+            type="button"
+            class="btn-remove"
+            [attr.aria-label]="'Remover item ' + ($index + 1)"
+            (click)="removerItem($index)"
+          >
+            ✕
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (tentouSalvar() && form.invalid) {
+      <p class="aviso-formulario-invalido">Preencha os campos obrigatórios destacados em vermelho.</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn-ghost" (click)="cancelar.emit()">Cancelar</button>
+      <button type="submit" class="btn-primary">Salvar</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,21 @@
+# Backend
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# OS / editor
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Claude Code (config/permissões locais, não é do projeto)
+.claude/
+
+# Nunca commitar segredos/credenciais reais
+*.env
+.env.*

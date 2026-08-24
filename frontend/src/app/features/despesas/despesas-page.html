@@ -1,0 +1,216 @@
+<header class="page-header">
+  <div>
+    <h1>Despesas</h1>
+    <p class="subtitle">Fixas e cartões do mês</p>
+  </div>
+  <button class="btn-primary" type="button" (click)="abrirNova()">+ Nova despesa</button>
+</header>
+
+<section class="filters">
+  <label class="field">
+    <span>Mês</span>
+    <input type="month" [value]="mes()" (change)="onMesChange($any($event.target).value)" />
+  </label>
+
+  <div class="field">
+    <span>Status</span>
+    <div class="status-tabs">
+      @for (opcao of ['TODOS', 'PAGO', 'PENDENTE', 'EM_ATRASO']; track opcao) {
+        <button
+          type="button"
+          class="tab"
+          [class.active]="filtroStatus() === opcao"
+          (click)="onFiltroStatusChange($any(opcao))"
+        >
+          {{ opcao === 'TODOS' ? 'Todos' : statusLabel[$any(opcao)] }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="total">
+    <span>Total filtrado</span>
+    <strong>{{ totalMes() | currency: 'BRL' }}</strong>
+  </div>
+</section>
+
+@if (carregando()) {
+  <p class="hint">Carregando despesas…</p>
+}
+
+@if (erro()) {
+  <p class="hint error">{{ erro() }}</p>
+}
+
+@if (!carregando() && !erro()) {
+  <section class="table-block">
+    <h2>Fixas</h2>
+
+    @if (fixas().length === 0) {
+      <p class="hint">Nenhuma despesa fixa neste filtro.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Fonte</th>
+            <th>Parcelas</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of fixas(); track item.id) {
+            <tr>
+              <td>
+                <div class="descricao">
+                  {{ item.descricao }}
+                  @if (item.temNotaFiscal) {
+                    <span class="clip" title="Nota fiscal anexada: {{ item.notaFiscalNome }}">📎</span>
+                  }
+                </div>
+                @if (item.observacao) {
+                  <div class="observacao">{{ item.observacao }}</div>
+                }
+              </td>
+              <td>{{ item.fonte }}</td>
+              <td>{{ item.parcelas }}</td>
+              <td>{{ item.valor | currency: 'BRL' }}</td>
+              <td><span class="badge" [class]="item.status.toLowerCase()">{{ statusLabel[item.status] }}</span></td>
+              <td class="acoes">
+                <ng-container [ngTemplateOutlet]="acoesMenu" [ngTemplateOutletContext]="{ $implicit: item }" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <section class="table-block">
+    <h2>Cartões</h2>
+
+    @if (cartoes().length === 0) {
+      <p class="hint">Nenhuma fatura neste filtro.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Cartão</th>
+            <th>Fonte</th>
+            <th>Parcelas</th>
+            <th>Vencimento</th>
+            <th>Fatura</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of cartoes(); track item.id) {
+            <tr>
+              <td>
+                <div class="descricao">
+                  {{ item.descricao }}
+                  @if (item.temNotaFiscal) {
+                    <span class="clip" title="Nota fiscal anexada: {{ item.notaFiscalNome }}">📎</span>
+                  }
+                </div>
+                @if (item.observacao) {
+                  <div class="observacao">{{ item.observacao }}</div>
+                }
+              </td>
+              <td>{{ item.fonte }}</td>
+              <td>{{ item.parcelas }}</td>
+              <td>{{ item.dataVencimento ? (item.dataVencimento | date: 'dd/MM/yyyy') : '—' }}</td>
+              <td>{{ item.valor | currency: 'BRL' }}</td>
+              <td><span class="badge" [class]="item.status.toLowerCase()">{{ statusLabel[item.status] }}</span></td>
+              <td class="acoes">
+                <ng-container [ngTemplateOutlet]="acoesMenu" [ngTemplateOutletContext]="{ $implicit: item }" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}
+
+<!-- Menu "···" reaproveitado nas duas tabelas -->
+<ng-template #acoesMenu let-item>
+  <div class="acoes-menu">
+    <button
+      type="button"
+      class="btn-menu"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="openMenuId() === item.id"
+      [attr.aria-label]="'Ações de ' + item.descricao"
+      (click)="toggleMenu(item, $event)"
+    >
+      ⋯
+    </button>
+
+    @if (openMenuId() === item.id) {
+      <div
+        class="menu"
+        role="menu"
+        [style.top.px]="menuPosition()?.top"
+        [style.left.px]="menuPosition()?.left"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="menu-secao">Marcar como</div>
+        @for (opcao of statusOpcoes; track opcao) {
+          <button
+            type="button"
+            role="menuitem"
+            class="menu-item"
+            [class.ativo]="item.status === opcao"
+            (click)="alterarStatus(item, opcao)"
+          >
+            {{ statusLabel[opcao] }}
+            @if (item.status === opcao) {
+              <span class="check">✓</span>
+            }
+          </button>
+        }
+
+        <div class="menu-divisor"></div>
+
+        @if (item.temNotaFiscal) {
+          <button type="button" role="menuitem" class="menu-item" (click)="verNotaFiscal(item)">
+            Ver nota fiscal
+          </button>
+          <button type="button" role="menuitem" class="menu-item" (click)="removerNotaFiscal(item)">
+            Remover nota fiscal
+          </button>
+        } @else {
+          <button type="button" role="menuitem" class="menu-item" (click)="abrirSeletorArquivo(item)">
+            Anexar nota fiscal
+          </button>
+        }
+
+        <div class="menu-divisor"></div>
+
+        <button type="button" role="menuitem" class="menu-item" (click)="abrirEdicao(item)">Editar</button>
+        <button type="button" role="menuitem" class="menu-item danger" (click)="excluir(item)">Excluir</button>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<input
+  #fileInput
+  type="file"
+  hidden
+  accept=".pdf,.jpg,.jpeg,.png,.webp"
+  (change)="onArquivoSelecionado($event)"
+/>
+
+@if (mostrarForm()) {
+  <app-despesa-form
+    [despesa]="despesaEmEdicao()"
+    [mesPadrao]="mes()"
+    (salvar)="salvar($event)"
+    (cancelar)="fecharForm()"
+  />
+}

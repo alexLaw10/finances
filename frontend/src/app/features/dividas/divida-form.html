@@ -1,0 +1,74 @@
+<div class="backdrop" (click)="cancelar.emit()">
+  <form class="dialog" [formGroup]="form" (click)="$event.stopPropagation()" (ngSubmit)="onSubmit()">
+    <h2>{{ titulo() }}</h2>
+
+    <label class="field">
+      <span>Credor</span>
+      <input type="text" formControlName="nome" placeholder="Ex: Itaú, Irmão..." />
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Valor total (R$)</span>
+        <input type="text" formControlName="valorTotal" appMascaraMoeda placeholder="R$ 0,00" />
+      </label>
+
+      <label class="field">
+        <span>Fonte padrão</span>
+        <input type="text" formControlName="fonte" placeholder="PJ, CLT..." />
+      </label>
+    </div>
+
+    <label class="checkbox">
+      <input type="checkbox" formControlName="comJuros" />
+      <span>Tem juros</span>
+    </label>
+
+    <div class="parcelas">
+      <div class="parcelas-header">
+        <span>Cronograma de parcelas (opcional)</span>
+        <button type="button" class="btn-ghost small" (click)="adicionarParcela()">+ Adicionar parcela</button>
+      </div>
+
+      @for (linha of parcelas.controls; track $index) {
+        <div class="parcela-row" [formGroup]="linha">
+          <input type="date" formControlName="vencimento" [attr.aria-label]="'Vencimento da parcela ' + ($index + 1)" />
+          <input
+            type="text"
+            formControlName="valor"
+            appMascaraMoeda
+            [attr.aria-label]="'Valor da parcela ' + ($index + 1)"
+            placeholder="R$ 0,00"
+          />
+          <input
+            type="text"
+            formControlName="fonte"
+            [attr.aria-label]="'Fonte da parcela ' + ($index + 1)"
+            placeholder="Fonte"
+          />
+          <label class="checkbox small" [attr.aria-label]="'Paga a parcela ' + ($index + 1)">
+            <input type="checkbox" formControlName="paga" />
+            <span>Paga</span>
+          </label>
+          <button
+            type="button"
+            class="btn-remove"
+            [attr.aria-label]="'Remover parcela ' + ($index + 1)"
+            (click)="removerParcela($index)"
+          >
+            ✕
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (tentouSalvar() && form.invalid) {
+      <p class="aviso-formulario-invalido">Preencha os campos obrigatórios destacados em vermelho.</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn-ghost" (click)="cancelar.emit()">Cancelar</button>
+      <button type="submit" class="btn-primary">Salvar</button>
+    </div>
+  </form>
+</div>

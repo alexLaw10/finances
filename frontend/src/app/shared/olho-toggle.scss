@@ -1,0 +1,16 @@
+.olho-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px;
+  flex-shrink: 0;
+  line-height: 0;
+
+  &:hover {
+    color: var(--text);
+  }
+}

@@ -1,0 +1,72 @@
+<div class="backdrop" (click)="cancelar.emit()">
+  <form class="dialog" [formGroup]="form" (click)="$event.stopPropagation()" (ngSubmit)="onSubmit()">
+    <h2>{{ titulo() }}</h2>
+
+    <label class="field">
+      <span>Item</span>
+      <input type="text" formControlName="descricao" placeholder="Ex: Água, Aluguel..." />
+    </label>
+
+    <label class="field">
+      <span>Observação (opcional)</span>
+      <input type="text" formControlName="observacao" placeholder="Ex: opcional, variação detectada..." />
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Fonte</span>
+        <input type="text" formControlName="fonte" placeholder="CLT, PJ, Cartão..." />
+      </label>
+
+      <label class="field">
+        <span>Parcelas</span>
+        <input type="text" formControlName="parcelas" placeholder="À vista, 3x..." />
+      </label>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Valor (R$)</span>
+        <input type="text" formControlName="valor" appMascaraMoeda placeholder="R$ 0,00" />
+      </label>
+
+      <label class="field">
+        <span>Categoria</span>
+        <select formControlName="categoria">
+          <option value="FIXA">Fixa</option>
+          <option value="CARTAO">Cartão</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Status</span>
+        <select formControlName="status">
+          <option value="PAGO">Pago</option>
+          <option value="PENDENTE">Pendente</option>
+          <option value="EM_ATRASO">Em atraso</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Mês</span>
+        <input type="month" formControlName="mesReferencia" />
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Vencimento (opcional)</span>
+      <input type="date" formControlName="dataVencimento" />
+    </label>
+
+    @if (tentouSalvar() && form.invalid) {
+      <p class="aviso-formulario-invalido">Preencha os campos obrigatórios destacados em vermelho.</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn-ghost" (click)="cancelar.emit()">Cancelar</button>
+      <button type="submit" class="btn-primary">Salvar</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,48 @@
+:root {
+  color-scheme: dark;
+  --bg: #16171a;
+  --surface: #1e2024;
+  --surface-alt: #26282e;
+  --border: #33353b;
+  --text: #f2f2f3;
+  --text-muted: #9a9ca3;
+  --primary: #7c8cff;
+  --danger: #ef5a5a;
+  --success: #35c46a;
+  --warning: #e0a940;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Feedback visual pra campo obrigatório vazio em qualquer formulário do
+   app — sem isso, um form inválido falha em silêncio ao clicar Salvar
+   (o botão simplesmente não faz nada, sem nenhum aviso). */
+input.ng-invalid.ng-touched,
+select.ng-invalid.ng-touched {
+  border-color: var(--danger) !important;
+}
+
+.aviso-formulario-invalido {
+  color: var(--danger);
+  font-size: 0.82rem;
+  margin: 0;
+}

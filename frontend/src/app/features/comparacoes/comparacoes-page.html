@@ -1,0 +1,74 @@
+<header class="page-header">
+  <div>
+    <h1>Itens a comparar</h1>
+    <p class="subtitle">Listas de peças/itens de olho pra comprar, organizadas em blocos</p>
+  </div>
+  <button class="btn-primary" type="button" (click)="abrirNova()">+ Novo bloco</button>
+</header>
+
+@if (carregando()) {
+  <p class="hint">Carregando…</p>
+}
+
+@if (erro()) {
+  <p class="hint error">{{ erro() }}</p>
+}
+
+@if (!carregando() && !erro()) {
+  @if (comparacoes().length === 0) {
+    <p class="hint">Nenhum bloco cadastrado ainda.</p>
+  } @else {
+    <div class="grid">
+      @for (bloco of comparacoes(); track bloco.id) {
+        <article class="card">
+          <div class="card-top">
+            <h3>{{ bloco.titulo }}</h3>
+            <strong class="valor">{{ bloco.totalGeral | currency: 'BRL' }}</strong>
+          </div>
+
+          @if (bloco.observacao) {
+            <p class="observacao">{{ bloco.observacao }}</p>
+          }
+
+          <div class="progresso">
+            <div class="barra">
+              <div class="preenchido" [style.width.%]="progresso(bloco)"></div>
+            </div>
+            <span class="progresso-texto">{{ bloco.quantidadeComprados }} de {{ bloco.quantidadeItens }}</span>
+          </div>
+
+          <dl class="metricas">
+            <div class="metrica">
+              <dt>Já gasto</dt>
+              <dd>{{ bloco.totalComprado | currency: 'BRL' }}</dd>
+            </div>
+            <div class="metrica">
+              <dt>Faltando</dt>
+              <dd>{{ bloco.totalPendente | currency: 'BRL' }}</dd>
+            </div>
+          </dl>
+
+          <div class="card-actions">
+            <button type="button" class="ver-itens" (click)="abrirDetalhe(bloco)">
+              Ver itens ({{ bloco.quantidadeItens }})
+            </button>
+            <button type="button" (click)="abrirEdicao(bloco)">Editar</button>
+            <button type="button" class="danger" (click)="excluir(bloco)">Excluir</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+}
+
+@if (comparacaoDetalhe(); as bloco) {
+  <app-comparacao-detalhe
+    [comparacao]="bloco"
+    (fechar)="fecharDetalhe()"
+    (alternarItem)="alternarComprado(bloco.id, $event.item, $event.indice)"
+  />
+}
+
+@if (mostrarForm()) {
+  <app-comparacao-form [comparacao]="comparacaoEmEdicao()" (salvar)="salvar($event)" (cancelar)="fecharForm()" />
+}

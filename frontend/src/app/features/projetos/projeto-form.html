@@ -1,0 +1,77 @@
+<div class="backdrop" (click)="cancelar.emit()">
+  <form class="dialog" [formGroup]="form" (click)="$event.stopPropagation()" (ngSubmit)="onSubmit()">
+    <h2>{{ titulo() }}</h2>
+
+    <label class="field">
+      <span>Nome</span>
+      <input type="text" formControlName="nome" placeholder="Ex: Buggy, VainoZap..." />
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Tipo</span>
+        <select formControlName="tipo">
+          <option value="RENDA_EXTRA">Renda extra</option>
+          <option value="PROJETO">Projeto</option>
+          <option value="META_COMPRA">Meta de compra</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Status</span>
+        <select formControlName="status">
+          <option value="ATIVO">Ativo</option>
+          <option value="PLANEJANDO">Planejando</option>
+          <option value="PAUSADO">Pausado</option>
+          <option value="CONCLUIDO">Concluído</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Observação (opcional)</span>
+      <input type="text" formControlName="observacao" />
+    </label>
+
+    <div class="metricas">
+      <div class="metricas-header">
+        <span>Métricas</span>
+        <button type="button" class="btn-ghost small" (click)="adicionarMetrica()">+ Adicionar linha</button>
+      </div>
+
+      @for (linha of metricas.controls; track $index) {
+        <div class="metrica-row" [formGroup]="linha">
+          <input
+            type="text"
+            formControlName="rotulo"
+            [attr.aria-label]="'Rótulo da métrica ' + ($index + 1)"
+            placeholder="Rótulo (ex: Participação)"
+          />
+          <input
+            type="text"
+            formControlName="valor"
+            [attr.aria-label]="'Valor da métrica ' + ($index + 1)"
+            placeholder="Valor (ex: 30%)"
+          />
+          <button
+            type="button"
+            class="btn-remove"
+            [attr.aria-label]="'Remover métrica ' + ($index + 1)"
+            (click)="removerMetrica($index)"
+          >
+            ✕
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (tentouSalvar() && form.invalid) {
+      <p class="aviso-formulario-invalido">Preencha os campos obrigatórios destacados em vermelho.</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn-ghost" (click)="cancelar.emit()">Cancelar</button>
+      <button type="submit" class="btn-primary">Salvar</button>
+    </div>
+  </form>
+</div>

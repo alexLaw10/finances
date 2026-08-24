@@ -1,0 +1,36 @@
+<div class="backdrop" (click)="cancelar.emit()">
+  <form class="dialog" [formGroup]="form" (click)="$event.stopPropagation()" (ngSubmit)="onSubmit()">
+    <h2>{{ titulo() }}</h2>
+
+    <label class="field">
+      <span>Nome</span>
+      <input type="text" formControlName="nome" placeholder="Ex: Reserva de emergência, Dólares..." />
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Valor já guardado</span>
+        <input type="text" formControlName="valorAtual" appMascaraMoeda placeholder="R$ 0,00" />
+      </label>
+
+      <label class="field">
+        <span>Meta por mês</span>
+        <input type="text" formControlName="metaMensal" appMascaraMoeda placeholder="R$ 0,00" />
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Meta total (opcional)</span>
+      <input type="text" formControlName="metaTotal" appMascaraMoeda placeholder="R$ 0,00 · deixe em 0 se não tiver" />
+    </label>
+
+    @if (tentouSalvar() && form.invalid) {
+      <p class="aviso-formulario-invalido">Preencha os campos obrigatórios destacados em vermelho.</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn-ghost" (click)="cancelar.emit()">Cancelar</button>
+      <button type="submit" class="btn-primary">Salvar</button>
+    </div>
+  </form>
+</div>

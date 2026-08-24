@@ -1,0 +1,55 @@
+<header class="page-header">
+  <div>
+    <h1>Projetos</h1>
+    <p class="subtitle">Renda extra, projetos e metas de compra</p>
+  </div>
+  <button class="btn-primary" type="button" (click)="abrirNovo()">+ Novo projeto</button>
+</header>
+
+@if (carregando()) {
+  <p class="hint">Carregando projetos…</p>
+}
+
+@if (erro()) {
+  <p class="hint error">{{ erro() }}</p>
+}
+
+@if (!carregando() && !erro()) {
+  @if (projetos().length === 0) {
+    <p class="hint">Nenhum projeto cadastrado ainda.</p>
+  } @else {
+    <div class="grid">
+      @for (item of projetos(); track item.id) {
+        <article class="card">
+          <div class="card-top">
+            <span class="tag">{{ tipoLabel[item.tipo] }}</span>
+            <span class="badge" [class]="item.status.toLowerCase()">{{ statusLabel[item.status] }}</span>
+          </div>
+
+          <h3>{{ item.nome }}</h3>
+          @if (item.observacao) {
+            <p class="observacao">{{ item.observacao }}</p>
+          }
+
+          <dl class="metricas">
+            @for (m of item.metricas; track m.rotulo) {
+              <div class="metrica">
+                <dt>{{ m.rotulo }}</dt>
+                <dd>{{ m.valor }}</dd>
+              </div>
+            }
+          </dl>
+
+          <div class="card-actions">
+            <button type="button" (click)="abrirEdicao(item)">Editar</button>
+            <button type="button" class="danger" (click)="excluir(item)">Excluir</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+}
+
+@if (mostrarForm()) {
+  <app-projeto-form [projeto]="projetoEmEdicao()" (salvar)="salvar($event)" (cancelar)="fecharForm()" />
+}
