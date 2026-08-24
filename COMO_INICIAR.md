@@ -35,7 +35,7 @@ brew services start postgresql@18
 ## 2. Backend (terminal 1)
 
 ```bash
-cd /Users/alexjunior/Documents/projetos/financeiro/backend
+cd /Users/alexjunior/Documents/projetos/finances/backend
 export JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home
 export PATH="$JAVA_HOME/bin:$PATH"
 ./mvnw spring-boot:run
@@ -47,7 +47,7 @@ Sobe em `http://localhost:8080`. Espera aparecer `Started DespesasApiApplication
 ## 3. Frontend (terminal 2)
 
 ```bash
-cd /Users/alexjunior/Documents/projetos/financeiro/frontend
+cd /Users/alexjunior/Documents/projetos/finances/frontend
 npm start
 ```
 
