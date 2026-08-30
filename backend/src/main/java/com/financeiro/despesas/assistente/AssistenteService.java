@@ -2,11 +2,17 @@ package com.financeiro.despesas.assistente;
 
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.core.JsonValue;
+import com.anthropic.models.messages.Base64ImageSource;
+import com.anthropic.models.messages.Base64PdfSource;
 import com.anthropic.models.messages.ContentBlockParam;
+import com.anthropic.models.messages.DocumentBlockParam;
+import com.anthropic.models.messages.ImageBlockParam;
 import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.MessageParam;
+import com.anthropic.models.messages.PlainTextSource;
 import com.anthropic.models.messages.StopReason;
+import com.anthropic.models.messages.TextBlockParam;
 import com.anthropic.models.messages.Tool;
 import com.anthropic.models.messages.ToolResultBlockParam;
 import com.anthropic.models.messages.ToolUseBlock;
@@ -28,8 +34,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -72,14 +80,15 @@ public class AssistenteService {
     private final Map<String, List<MessageParam>> sessoes = new ConcurrentHashMap<>();
 
     public String conversar(String sessionId, String mensagemUsuario) {
+        return conversar(sessionId, mensagemUsuario, List.of());
+    }
+
+    public String conversar(String sessionId, String mensagemUsuario, List<Anexo> anexos) {
         List<MessageParam> historico = sessoes.computeIfAbsent(
                 sessionId, id -> Collections.synchronizedList(new ArrayList<>()));
 
         synchronized (historico) {
-            historico.add(MessageParam.builder()
-                    .role(MessageParam.Role.USER)
-                    .content(mensagemUsuario)
-                    .build());
+            historico.add(montarMensagemUsuario(mensagemUsuario, anexos));
 
             for (int iteracao = 0; iteracao < MAX_ITERACOES; iteracao++) {
                 MessageCreateParams params = MessageCreateParams.builder()
@@ -117,6 +126,73 @@ public class AssistenteService {
 
     private com.anthropic.models.messages.ToolUnion toUnion(Tool tool) {
         return com.anthropic.models.messages.ToolUnion.ofTool(tool);
+    }
+
+    // ------------------------------------------------------------------
+    // Montagem da mensagem do usuário (texto + anexos)
+    // ------------------------------------------------------------------
+
+    private MessageParam montarMensagemUsuario(String texto, List<Anexo> anexos) {
+        if (anexos == null || anexos.isEmpty()) {
+            return MessageParam.builder()
+                    .role(MessageParam.Role.USER)
+                    .content(texto == null ? "" : texto)
+                    .build();
+        }
+
+        List<ContentBlockParam> blocos = new ArrayList<>();
+        for (Anexo anexo : anexos) {
+            blocos.add(blocoDoAnexo(anexo));
+        }
+        String pergunta = (texto == null || texto.isBlank())
+                ? "Dá uma olhada nos arquivos que anexei e me ajuda a analisar."
+                : texto;
+        blocos.add(ContentBlockParam.ofText(TextBlockParam.builder().text(pergunta).build()));
+
+        return MessageParam.builder()
+                .role(MessageParam.Role.USER)
+                .contentOfBlockParams(blocos)
+                .build();
+    }
+
+    private ContentBlockParam blocoDoAnexo(Anexo anexo) {
+        String contentType = anexo.contentType() == null ? "" : anexo.contentType().toLowerCase();
+        String nome = anexo.nome() == null ? "arquivo" : anexo.nome();
+        String nomeLower = nome.toLowerCase();
+
+        if (contentType.startsWith("image/")) {
+            return ContentBlockParam.ofImage(ImageBlockParam.builder()
+                    .source(Base64ImageSource.builder()
+                            .mediaType(mediaTypeImagem(contentType))
+                            .data(Base64.getEncoder().encodeToString(anexo.conteudo()))
+                            .build())
+                    .build());
+        }
+
+        if (contentType.equals("application/pdf") || nomeLower.endsWith(".pdf")) {
+            return ContentBlockParam.ofDocument(DocumentBlockParam.builder()
+                    .source(Base64PdfSource.builder()
+                            .data(Base64.getEncoder().encodeToString(anexo.conteudo()))
+                            .build())
+                    .title(nome)
+                    .build());
+        }
+
+        // CSV / TXT / text-* — documento de texto puro
+        String conteudoTexto = new String(anexo.conteudo(), StandardCharsets.UTF_8);
+        return ContentBlockParam.ofDocument(DocumentBlockParam.builder()
+                .source(PlainTextSource.builder().data(conteudoTexto).build())
+                .title(nome)
+                .build());
+    }
+
+    private Base64ImageSource.MediaType mediaTypeImagem(String contentType) {
+        return switch (contentType) {
+            case "image/jpeg", "image/jpg" -> Base64ImageSource.MediaType.IMAGE_JPEG;
+            case "image/gif" -> Base64ImageSource.MediaType.IMAGE_GIF;
+            case "image/webp" -> Base64ImageSource.MediaType.IMAGE_WEBP;
+            default -> Base64ImageSource.MediaType.IMAGE_PNG;
+        };
     }
 
     private String extrairTexto(Message resposta) {

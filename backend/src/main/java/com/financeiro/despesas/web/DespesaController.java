@@ -2,6 +2,7 @@ package com.financeiro.despesas.web;
 
 import com.financeiro.despesas.domain.CategoriaDespesa;
 import com.financeiro.despesas.domain.Despesa;
+import com.financeiro.despesas.domain.EscopoEdicao;
 import com.financeiro.despesas.domain.StatusDespesa;
 import com.financeiro.despesas.service.DespesaService;
 import com.financeiro.despesas.web.dto.DespesaRequest;
@@ -59,8 +60,11 @@ public class DespesaController {
     }
 
     @PutMapping("/{id}")
-    public DespesaResponse atualizar(@PathVariable Long id, @Valid @RequestBody DespesaRequest request) {
-        return service.atualizar(id, request);
+    public DespesaResponse atualizar(
+            @PathVariable Long id,
+            @Valid @RequestBody DespesaRequest request,
+            @RequestParam(defaultValue = "ESTE") EscopoEdicao escopo) {
+        return service.atualizar(id, request, escopo);
     }
 
     @DeleteMapping("/{id}")

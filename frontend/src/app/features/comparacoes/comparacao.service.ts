@@ -3,7 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Comparacao, ComparacaoPayload } from './comparacao.model';
 
-const API_URL = 'http://localhost:8080/api/comparacoes';
+const API_URL = 'http://localhost:8081/api/comparacoes';
 
 @Injectable({ providedIn: 'root' })
 export class ComparacaoService {
@@ -25,7 +25,7 @@ export class ComparacaoService {
       const comparacoes = await firstValueFrom(this.http.get<Comparacao[]>(API_URL));
       this._comparacoes.set(comparacoes);
     } catch {
-      this._erro.set('Não foi possível carregar os itens a comparar. A API está no ar em localhost:8080?');
+      this._erro.set('Não foi possível carregar os itens a comparar. A API está no ar em localhost:8081?');
     } finally {
       this._carregando.set(false);
     }

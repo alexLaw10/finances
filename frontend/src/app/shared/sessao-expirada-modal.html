@@ -1,0 +1,32 @@
+<div class="backdrop">
+  <form class="dialog" [formGroup]="form" (ngSubmit)="restabelecer()">
+    <h2>Tempo de sessão expirou</h2>
+    <p class="texto">
+      Sua sessão expirou por inatividade. Você pode restabelecer o acesso agora
+      ou sair.
+    </p>
+
+    @if (authService.ultimoEmail()) {
+      <label class="field">
+        <span>Conta</span>
+        <input type="email" [value]="authService.ultimoEmail()" readonly />
+      </label>
+    }
+
+    <label class="field">
+      <span>Senha</span>
+      <input type="password" formControlName="senha" autocomplete="current-password" autofocus />
+    </label>
+
+    @if (erro()) {
+      <p class="aviso">{{ erro() }}</p>
+    }
+
+    <div class="actions">
+      <button type="button" class="btn-ghost" [disabled]="enviando()" (click)="sair()">Sair</button>
+      <button type="submit" class="btn-primary" [disabled]="enviando()">
+        {{ enviando() ? 'Restabelecendo…' : 'Restabelecer' }}
+      </button>
+    </div>
+  </form>
+</div>

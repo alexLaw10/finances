@@ -2,10 +2,11 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AssistenteFlutuante } from './features/assistente/assistente-flutuante';
 import { AuthService } from './features/auth/auth.service';
+import { SessaoExpiradaModal } from './shared/sessao-expirada-modal';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, AssistenteFlutuante],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AssistenteFlutuante, SessaoExpiradaModal],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

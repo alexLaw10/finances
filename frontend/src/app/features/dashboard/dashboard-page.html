@@ -4,10 +4,10 @@
     <p class="subtitle">Resumo das despesas de {{ mes() }}</p>
   </div>
 
-  <label class="field">
+  <div class="field">
     <span>Mês</span>
-    <input type="month" [value]="mes()" (change)="onMesChange($any($event.target).value)" />
-  </label>
+    <app-seletor-mes [mes]="mes()" (mesChange)="onMesChange($event)" />
+  </div>
 </header>
 
 @if (carregando()) {

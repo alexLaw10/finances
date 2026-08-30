@@ -2,15 +2,21 @@
   <form class="dialog" [formGroup]="form" (click)="$event.stopPropagation()" (ngSubmit)="onSubmit()">
     <h2>{{ titulo() }}</h2>
 
-    <label class="field">
+    <div class="field">
       <span>Item</span>
-      <input type="text" formControlName="descricao" placeholder="Ex: Água, Aluguel..." />
-    </label>
+      <div class="input-wrap">
+        <input type="text" formControlName="descricao" placeholder="Ex: Água, Aluguel..." />
+        <app-revisar-texto-botao [control]="form.controls.descricao" contexto="descricao" />
+      </div>
+    </div>
 
-    <label class="field">
+    <div class="field">
       <span>Observação (opcional)</span>
-      <input type="text" formControlName="observacao" placeholder="Ex: opcional, variação detectada..." />
-    </label>
+      <div class="input-wrap">
+        <input type="text" formControlName="observacao" placeholder="Ex: opcional, variação detectada..." />
+        <app-revisar-texto-botao [control]="form.controls.observacao" contexto="observacao" />
+      </div>
+    </div>
 
     <div class="field-row">
       <label class="field">
@@ -30,16 +36,27 @@
         <input type="text" formControlName="valor" appMascaraMoeda placeholder="R$ 0,00" />
       </label>
 
-      <label class="field">
-        <span>Categoria</span>
-        <select formControlName="categoria">
-          <option value="FIXA">Fixa</option>
-          <option value="CARTAO">Cartão</option>
-        </select>
-      </label>
+      @if (!ehItemCartao()) {
+        <label class="field">
+          <span>Categoria</span>
+          <select formControlName="categoria">
+            <option value="FIXA">Fixa</option>
+            <option value="CARTAO">Cartão</option>
+          </select>
+        </label>
+      }
     </div>
 
     <div class="field-row">
+      <label class="field">
+        <span>Tipo</span>
+        <select formControlName="tipo">
+          <option value="CASA">Casa</option>
+          <option value="PESSOAL">Pessoal</option>
+          <option value="ALEATORIO">Aleatório</option>
+        </select>
+      </label>
+
       <label class="field">
         <span>Status</span>
         <select formControlName="status">
@@ -48,17 +65,44 @@
           <option value="EM_ATRASO">Em atraso</option>
         </select>
       </label>
+    </div>
 
+    <div class="field-row">
       <label class="field">
         <span>Mês</span>
         <input type="month" formControlName="mesReferencia" />
       </label>
+
+      <label class="field">
+        <span>Vencimento (opcional)</span>
+        <input type="date" formControlName="dataVencimento" />
+      </label>
     </div>
 
-    <label class="field">
-      <span>Vencimento (opcional)</span>
-      <input type="date" formControlName="dataVencimento" />
-    </label>
+    @if (ehCriacao() && !ehItemCartao()) {
+      <label class="field">
+        <span>Repetir por (meses)</span>
+        <input type="number" formControlName="repetirMeses" min="1" max="120" step="1" />
+        <small class="dica">1 = só este mês. Acima disso, cria a mesma despesa nos meses seguintes, já vinculados pra edição em cascata.</small>
+      </label>
+    }
+
+    @if (ehSerie()) {
+      <fieldset class="escopo">
+        <legend>Aplicar em</legend>
+        @for (opcao of escopoOpcoes; track opcao) {
+          <label class="escopo-opcao">
+            <input type="radio" formControlName="escopo" [value]="opcao" />
+            <span>{{ escopoLabel[opcao] }}</span>
+          </label>
+        }
+        <p class="escopo-nota">
+          Nome, observação, fonte, valor, categoria, tipo e o dia do vencimento
+          são replicados (o vencimento ajusta o mês de cada parcela). Status,
+          mês e nº de parcela ficam só neste mês.
+        </p>
+      </fieldset>
+    }
 
     @if (tentouSalvar() && form.invalid) {
       <p class="aviso-formulario-invalido">Preencha os campos obrigatórios destacados em vermelho.</p>

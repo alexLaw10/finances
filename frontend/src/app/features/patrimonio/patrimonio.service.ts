@@ -3,7 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { PatrimonioItem, PatrimonioItemPayload } from './patrimonio.model';
 
-const API_URL = 'http://localhost:8080/api/patrimonio';
+const API_URL = 'http://localhost:8081/api/patrimonio';
 
 @Injectable({ providedIn: 'root' })
 export class PatrimonioService {
@@ -25,7 +25,7 @@ export class PatrimonioService {
       const itens = await firstValueFrom(this.http.get<PatrimonioItem[]>(API_URL));
       this._itens.set(itens);
     } catch {
-      this._erro.set('Não foi possível carregar o patrimônio. A API está no ar em localhost:8080?');
+      this._erro.set('Não foi possível carregar o patrimônio. A API está no ar em localhost:8081?');
     } finally {
       this._carregando.set(false);
     }

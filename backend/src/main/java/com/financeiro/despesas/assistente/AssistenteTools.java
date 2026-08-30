@@ -54,16 +54,18 @@ final class AssistenteTools {
         return tool(
                 "criar_despesa",
                 "Cria uma nova despesa (conta fixa ou fatura de cartão) no sistema.",
-                Map.of(
-                        "descricao", prop("string", "Nome/descrição da despesa, ex: 'Aluguel', 'Fatura Nubank'"),
-                        "observacao", prop("string", "Observação livre, opcional"),
-                        "fonte", prop("string", "De onde sai o dinheiro, ex: 'CLT', 'PJ', 'Nubank'"),
-                        "parcelas", prop("string", "Texto livre de parcelamento, ex: '1/1', '3/12'"),
-                        "valor", prop("number", "Valor em reais"),
-                        "status", enumProp("Status inicial", "PAGO", "PENDENTE", "EM_ATRASO"),
-                        "categoria", enumProp("FIXA para contas fixas recorrentes, CARTAO para fatura de cartão", "FIXA", "CARTAO"),
-                        "mesReferencia", prop("string", "Mês de referência no formato yyyy-MM"),
-                        "dataVencimento", prop("string", "Data de vencimento no formato yyyy-MM-dd, opcional")
+                Map.ofEntries(
+                        Map.entry("descricao", prop("string", "Nome/descrição da despesa, ex: 'Aluguel', 'Fatura Nubank'")),
+                        Map.entry("observacao", prop("string", "Observação livre, opcional")),
+                        Map.entry("fonte", prop("string", "De onde sai o dinheiro, ex: 'CLT', 'PJ', 'Nubank'")),
+                        Map.entry("parcelas", prop("string", "Texto livre de parcelamento, ex: '1/1', '3/12'")),
+                        Map.entry("valor", prop("number", "Valor em reais")),
+                        Map.entry("status", enumProp("Status inicial", "PAGO", "PENDENTE", "EM_ATRASO")),
+                        Map.entry("categoria", enumProp("FIXA para contas fixas recorrentes, CARTAO para fatura de cartão", "FIXA", "CARTAO")),
+                        Map.entry("tipo", enumProp("Finalidade do gasto. Opcional — se omitido, entra como ALEATORIO.", "PESSOAL", "CASA", "ALEATORIO")),
+                        Map.entry("mesReferencia", prop("string", "Mês de referência no formato yyyy-MM")),
+                        Map.entry("dataVencimento", prop("string", "Data de vencimento no formato yyyy-MM-dd, opcional")),
+                        Map.entry("repetirMeses", prop("integer", "Opcional. Cria a mesma despesa em N meses consecutivos a partir de mesReferencia (inclui o próprio). Use pra contas fixas que se repetem. Omitir = só um mês."))
                 ),
                 List.of("descricao", "fonte", "parcelas", "valor", "status", "categoria", "mesReferencia")
         );

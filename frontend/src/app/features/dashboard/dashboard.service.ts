@@ -3,7 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ResumoDespesas } from './resumo.model';
 
-const API_URL = 'http://localhost:8080/api/despesas/resumo';
+const API_URL = 'http://localhost:8081/api/despesas/resumo';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
@@ -26,7 +26,7 @@ export class DashboardService {
       const resumo = await firstValueFrom(this.http.get<ResumoDespesas>(API_URL, { params }));
       this._resumo.set(resumo);
     } catch {
-      this._erro.set('Não foi possível carregar o resumo. A API está no ar em localhost:8080?');
+      this._erro.set('Não foi possível carregar o resumo. A API está no ar em localhost:8081?');
     } finally {
       this._carregando.set(false);
     }

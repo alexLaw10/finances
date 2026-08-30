@@ -1,0 +1,98 @@
+:host {
+  display: contents;
+}
+
+.revisar-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  .ic {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--surface-alt);
+    color: var(--text);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &.girando .ic {
+    animation: revisar-girar 0.8s linear infinite;
+  }
+}
+
+@keyframes revisar-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.revisar-sugestao {
+  margin-top: 6px;
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.revisar-sugestao-txt {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.revisar-sugestao-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.lnk {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+
+  &.aplicar {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.revisar-nota {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+
+  &.erro {
+    color: var(--danger);
+  }
+}

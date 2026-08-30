@@ -1,0 +1,65 @@
+.seletor-mes {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.passo {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  width: 28px;
+  height: 30px;
+  font-size: 1.15rem;
+  line-height: 1;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+}
+
+.campo {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  padding: 5px 6px;
+  min-width: 140px;
+  text-align: center;
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+  }
+
+  &::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.55;
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+}
+
+.hoje {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 1.4rem;
+  line-height: 0;
+  width: 22px;
+  height: 30px;
+  cursor: pointer;
+
+  &:hover {
+    filter: brightness(1.2);
+  }
+}

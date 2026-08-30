@@ -23,4 +23,8 @@
   @if (authService.estaAutenticado()) {
     <app-assistente-flutuante />
   }
+
+  @if (authService.sessaoExpirada()) {
+    <app-sessao-expirada-modal />
+  }
 </div>

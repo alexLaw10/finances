@@ -3,14 +3,17 @@ package com.financeiro.despesas.config;
 import com.financeiro.despesas.domain.CategoriaDespesa;
 import com.financeiro.despesas.domain.Despesa;
 import com.financeiro.despesas.domain.StatusDespesa;
+import com.financeiro.despesas.domain.TipoDespesa;
 import com.financeiro.despesas.repository.DespesaRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Popula o banco com dados de exemplo (uma vez só, se estiver vazio), só
@@ -60,33 +63,33 @@ public class DespesaDataSeeder implements CommandLineRunner {
         StatusDespesa pendente = StatusDespesa.PENDENTE;
 
         return List.of(
-                fixa(mes, "Água", null, "CLT", "À vista", "54.82", pago),
-                fixa(mes, "Bujão de gás", null, "Cartão Pessoal", "À vista", "105.00", pendente),
-                fixa(mes, "Corrida", null, "CLT", "À vista", "80.00", pago),
-                fixa(mes, "Diarista", null, "CLT", "À vista", "500.00", pago),
-                fixa(mes, "Energia elétrica", "variação detectada", "CLT", "À vista", "526.52", pendente),
-                fixa(mes, "Feira", "frango, não verdura", "CLT", "À vista", "240.00", pendente),
-                fixa(mes, "Material", null, "CLT", "3x", "100.00", pendente),
-                fixa(mes, "Moto — financiamento", null, "CLT", "À vista", "1390.00", pago),
-                fixa(mes, "Natação", null, "CLT", "À vista", "160.00", pago),
-                fixa(mes, "Nutricionista", "opcional", "CLT", "À vista", "300.00", pendente),
-                fixa(mes, "Ração cachorro", null, "Cartão Pessoal", "À vista", "219.00", pago),
-                fixa(mes, "Terreno Lucena", null, "CLT", "À vista", "720.00", pago),
-                fixa(mes, "Verduras — José Alexandre", null, "CLT", "À vista", "200.00", pendente)
+                fixa(mes, "Água", null, "CLT", "À vista", "54.82", pago, TipoDespesa.CASA),
+                fixa(mes, "Bujão de gás", null, "Cartão Pessoal", "À vista", "105.00", pendente, TipoDespesa.CASA),
+                fixa(mes, "Corrida", null, "CLT", "À vista", "80.00", pago, TipoDespesa.PESSOAL),
+                fixa(mes, "Diarista", null, "CLT", "À vista", "500.00", pago, TipoDespesa.CASA),
+                fixa(mes, "Energia elétrica", "variação detectada", "CLT", "À vista", "526.52", pendente, TipoDespesa.CASA),
+                fixa(mes, "Feira", "frango, não verdura", "CLT", "À vista", "240.00", pendente, TipoDespesa.CASA),
+                fixa(mes, "Material", null, "CLT", "3x", "100.00", pendente, TipoDespesa.ALEATORIO),
+                fixa(mes, "Moto — financiamento", null, "CLT", "À vista", "1390.00", pago, TipoDespesa.ALEATORIO),
+                fixa(mes, "Natação", null, "CLT", "À vista", "160.00", pago, TipoDespesa.PESSOAL),
+                fixa(mes, "Nutricionista", "opcional", "CLT", "À vista", "300.00", pendente, TipoDespesa.PESSOAL),
+                fixa(mes, "Ração cachorro", null, "Cartão Pessoal", "À vista", "219.00", pago, TipoDespesa.CASA),
+                fixa(mes, "Terreno Lucena", null, "CLT", "À vista", "720.00", pago, TipoDespesa.CASA),
+                fixa(mes, "Verduras — José Alexandre", null, "CLT", "À vista", "200.00", pendente, TipoDespesa.CASA)
         );
     }
 
     private List<Despesa> cartoesDeAgosto() {
         return List.of(
-                cartao("Carrefour", "4 parcelas restantes", "CLT", "4x", "777.00", StatusDespesa.PAGO, LocalDate.of(2026, 8, 5)),
-                cartao("Mercado Pago", "Cashback 3-5% · fatura variável", "CLT", "À vista", "0.00", StatusDespesa.PENDENTE, null),
-                cartao("Nubank Business", "CLT R$3.053,00 + PJ R$2.747,00", "CLT + PJ", "À vista", "5800.00", StatusDespesa.PENDENTE, LocalDate.of(2026, 8, 10)),
-                cartao("Nubank Pessoal", "Fixo R$503,11", "CLT", "À vista", "2033.92", StatusDespesa.PAGO, LocalDate.of(2026, 8, 15))
+                cartao("Carrefour", "4 parcelas restantes", "CLT", "4x", "777.00", StatusDespesa.PAGO, LocalDate.of(2026, 8, 5), TipoDespesa.ALEATORIO),
+                cartao("Mercado Pago", "Cashback 3-5% · fatura variável", "CLT", "À vista", "0.00", StatusDespesa.PENDENTE, null, TipoDespesa.ALEATORIO),
+                cartao("Nubank Business", "CLT R$3.053,00 + PJ R$2.747,00", "CLT + PJ", "À vista", "5800.00", StatusDespesa.PENDENTE, LocalDate.of(2026, 8, 10), TipoDespesa.ALEATORIO),
+                cartao("Nubank Pessoal", "Fixo R$503,11", "CLT", "À vista", "2033.92", StatusDespesa.PAGO, LocalDate.of(2026, 8, 15), TipoDespesa.ALEATORIO)
         );
     }
 
     private Despesa fixa(String mes, String descricao, String observacao, String fonte, String parcelas,
-                          String valor, StatusDespesa status) {
+                          String valor, StatusDespesa status, TipoDespesa tipo) {
         return Despesa.builder()
                 .descricao(descricao)
                 .observacao(observacao)
@@ -95,12 +98,20 @@ public class DespesaDataSeeder implements CommandLineRunner {
                 .valor(new BigDecimal(valor))
                 .status(status)
                 .categoria(CategoriaDespesa.FIXA)
+                .tipo(tipo)
                 .mesReferencia(mes)
+                // Mesma fixa em meses diferentes compartilha o vínculo (edição em cascata).
+                .vinculoId(vinculoDaFixa(descricao))
                 .build();
     }
 
+    /** Vínculo determinístico por descrição — estável entre execuções do seeder. */
+    private UUID vinculoDaFixa(String descricao) {
+        return UUID.nameUUIDFromBytes(("fixa:" + descricao).getBytes(StandardCharsets.UTF_8));
+    }
+
     private Despesa cartao(String descricao, String observacao, String fonte, String parcelas,
-                            String valor, StatusDespesa status, LocalDate dataVencimento) {
+                            String valor, StatusDespesa status, LocalDate dataVencimento, TipoDespesa tipo) {
         return Despesa.builder()
                 .descricao(descricao)
                 .observacao(observacao)
@@ -109,6 +120,7 @@ public class DespesaDataSeeder implements CommandLineRunner {
                 .valor(new BigDecimal(valor))
                 .status(status)
                 .categoria(CategoriaDespesa.CARTAO)
+                .tipo(tipo)
                 .mesReferencia(MES_COMPLETO)
                 .dataVencimento(dataVencimento)
                 .build();

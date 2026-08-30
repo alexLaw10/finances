@@ -1,0 +1,34 @@
+<button
+  type="button"
+  class="revisar-btn"
+  [class.girando]="estado() === 'carregando'"
+  [disabled]="estado() === 'carregando' || !temTexto()"
+  (click)="revisar()"
+  title="Melhorar o texto com a Claude"
+  aria-label="Melhorar o texto com a Claude"
+>
+  @if (estado() === 'carregando') {
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+      <path d="M21 12a9 9 0 1 1-6.22-8.56" stroke-linecap="round" />
+    </svg>
+  } @else {
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M12 20h9" stroke-linecap="round" />
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" stroke-linejoin="round" />
+    </svg>
+  }
+</button>
+
+@if (estado() === 'sugerindo') {
+  <div class="revisar-sugestao">
+    <p class="revisar-sugestao-txt">{{ sugestao() }}</p>
+    <div class="revisar-sugestao-acoes">
+      <button type="button" class="lnk" (click)="limpar()">Descartar</button>
+      <button type="button" class="lnk aplicar" (click)="aplicar()">Aplicar</button>
+    </div>
+  </div>
+} @else if (estado() === 'igual') {
+  <p class="revisar-nota">Já está bom 👍</p>
+} @else if (estado() === 'erro') {
+  <p class="revisar-nota erro">{{ msgErro() }}</p>
+}

@@ -57,6 +57,53 @@
   gap: 12px;
 }
 
+/* Campo com o botão ✏️ "melhorar texto" ancorado no canto do input. */
+.input-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  input {
+    padding-right: 38px;
+  }
+}
+
+.escopo {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  legend {
+    padding: 0 6px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+}
+
+.escopo-opcao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text);
+  cursor: pointer;
+
+  input {
+    accent-color: var(--primary);
+  }
+}
+
+.escopo-nota,
+.dica {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;

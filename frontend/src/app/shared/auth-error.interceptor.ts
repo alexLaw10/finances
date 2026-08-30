@@ -1,20 +1,38 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { inject, Injector } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../features/auth/auth.service';
 
-/** Se uma chamada qualquer voltar 401 (cookie expirou/inválido), derruba a sessão local e manda pro login. */
+/**
+ * 401 numa chamada qualquer (cookie expirou/inválido):
+ * - se ainda havia sessão ativa, levanta o modal "Tempo de sessão expirou"
+ *   (o usuário decide restabelecer ou sair) e mantém a tela atual;
+ * - se não havia sessão, só garante o redirect pro login.
+ *
+ * `AuthService`/`Router` são resolvidos preguiçosamente dentro do catchError
+ * (via Injector) — injetá-los no topo cria dependência circular
+ * AuthService → HttpClient → este interceptor → AuthService, que quebra o
+ * `/me` inicial do bootstrap (NG0200) e derruba a sessão a cada reload.
+ */
 export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
+  const injector = inject(Injector);
 
   return next(req).pipe(
     catchError((erro: unknown) => {
-      if (erro instanceof HttpErrorResponse && erro.status === 401 && !req.url.includes('/api/auth/')) {
-        authService.limparSessaoLocal();
-        void router.navigateByUrl('/login');
+      const naoAutenticado =
+        erro instanceof HttpErrorResponse && erro.status === 401 && !req.url.includes('/api/auth/');
+
+      if (naoAutenticado) {
+        const authService = injector.get(AuthService);
+        if (authService.estaAutenticado()) {
+          authService.sinalizarSessaoExpirada();
+        } else {
+          authService.limparSessaoLocal();
+          void injector.get(Router).navigateByUrl('/login');
+        }
       }
+
       return throwError(() => erro);
     }),
   );

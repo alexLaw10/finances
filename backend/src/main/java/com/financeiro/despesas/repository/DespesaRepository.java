@@ -7,10 +7,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface DespesaRepository extends JpaRepository<Despesa, Long> {
 
     List<Despesa> findByUsuarioId(Long usuarioId);
+
+    List<Despesa> findByUsuarioIdAndVinculoId(Long usuarioId, UUID vinculoId);
+
+    List<Despesa> findByUsuarioIdAndCartaoPaiIdOrderByIdAsc(Long usuarioId, Long cartaoPaiId);
 
     List<Despesa> findByUsuarioIdAndMesReferencia(Long usuarioId, String mesReferencia);
 

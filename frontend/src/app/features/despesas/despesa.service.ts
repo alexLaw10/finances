@@ -1,7 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { CategoriaDespesa, Despesa, DespesaPayload, StatusDespesa } from './despesa.model';
+import {
+  CategoriaDespesa,
+  Despesa,
+  DespesaPayload,
+  EscopoEdicao,
+  StatusDespesa,
+} from './despesa.model';
 
 export interface FiltroDespesas {
   mes?: string;
@@ -9,7 +15,7 @@ export interface FiltroDespesas {
   categoria?: CategoriaDespesa;
 }
 
-const API_URL = 'http://localhost:8080/api/despesas';
+const API_URL = 'http://localhost:8081/api/despesas';
 
 @Injectable({ providedIn: 'root' })
 export class DespesaService {
@@ -36,18 +42,23 @@ export class DespesaService {
       const despesas = await firstValueFrom(this.http.get<Despesa[]>(API_URL, { params }));
       this._despesas.set(despesas);
     } catch {
-      this._erro.set('Não foi possível carregar as despesas. A API está no ar em localhost:8080?');
+      this._erro.set('Não foi possível carregar as despesas. A API está no ar em localhost:8081?');
     } finally {
       this._carregando.set(false);
     }
   }
 
-  async criar(payload: DespesaPayload): Promise<void> {
-    await firstValueFrom(this.http.post<Despesa>(API_URL, payload));
+  async criar(payload: DespesaPayload, repetirMeses = 1): Promise<void> {
+    await firstValueFrom(this.http.post<Despesa>(API_URL, { ...payload, repetirMeses }));
   }
 
-  async atualizar(id: number, payload: DespesaPayload): Promise<void> {
-    await firstValueFrom(this.http.put<Despesa>(`${API_URL}/${id}`, payload));
+  async atualizar(
+    id: number,
+    payload: DespesaPayload,
+    escopo: EscopoEdicao = 'ESTE',
+  ): Promise<void> {
+    const params = new HttpParams().set('escopo', escopo);
+    await firstValueFrom(this.http.put<Despesa>(`${API_URL}/${id}`, payload, { params }));
   }
 
   async excluir(id: number): Promise<void> {

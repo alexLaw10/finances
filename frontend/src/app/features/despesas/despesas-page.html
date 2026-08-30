@@ -7,10 +7,10 @@
 </header>
 
 <section class="filters">
-  <label class="field">
+  <div class="field">
     <span>Mês</span>
-    <input type="month" [value]="mes()" (change)="onMesChange($any($event.target).value)" />
-  </label>
+    <app-seletor-mes [mes]="mes()" (mesChange)="onMesChange($event)" />
+  </div>
 
   <div class="field">
     <span>Status</span>
@@ -44,52 +44,58 @@
 
 @if (!carregando() && !erro()) {
   <section class="table-block">
-    <h2>Fixas</h2>
+    <h2>Fixas <span class="secao-total">{{ totalFixas() | currency: 'BRL' }}</span></h2>
 
-    @if (fixas().length === 0) {
-      <p class="hint">Nenhuma despesa fixa neste filtro.</p>
-    } @else {
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Fonte</th>
-            <th>Parcelas</th>
-            <th>Valor</th>
-            <th>Status</th>
-            <th>Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (item of fixas(); track item.id) {
-            <tr>
-              <td>
-                <div class="descricao">
-                  {{ item.descricao }}
-                  @if (item.temNotaFiscal) {
-                    <span class="clip" title="Nota fiscal anexada: {{ item.notaFiscalNome }}">📎</span>
-                  }
-                </div>
-                @if (item.observacao) {
-                  <div class="observacao">{{ item.observacao }}</div>
-                }
-              </td>
-              <td>{{ item.fonte }}</td>
-              <td>{{ item.parcelas }}</td>
-              <td>{{ item.valor | currency: 'BRL' }}</td>
-              <td><span class="badge" [class]="item.status.toLowerCase()">{{ statusLabel[item.status] }}</span></td>
-              <td class="acoes">
-                <ng-container [ngTemplateOutlet]="acoesMenu" [ngTemplateOutletContext]="{ $implicit: item }" />
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    @for (grupo of fixasPorTipo(); track grupo.tipo) {
+      <div class="subgrupo">
+        <h3>{{ grupo.label }} <span class="subgrupo-total">{{ grupo.total | currency: 'BRL' }}</span></h3>
+
+        @if (grupo.itens.length === 0) {
+          <p class="hint">Nenhuma despesa fixa de {{ grupo.label }} neste filtro.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Fonte</th>
+                <th>Parcelas</th>
+                <th>Valor</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of grupo.itens; track item.id) {
+                <tr>
+                  <td>
+                    <div class="descricao">
+                      {{ item.descricao }}
+                      @if (item.temNotaFiscal) {
+                        <span class="clip" title="Nota fiscal anexada: {{ item.notaFiscalNome }}">📎</span>
+                      }
+                    </div>
+                    @if (item.observacao) {
+                      <div class="observacao">{{ item.observacao }}</div>
+                    }
+                  </td>
+                  <td>{{ item.fonte }}</td>
+                  <td>{{ item.parcelas }}</td>
+                  <td>{{ item.valor | currency: 'BRL' }}</td>
+                  <td><span class="badge" [class]="item.status.toLowerCase()">{{ statusLabel[item.status] }}</span></td>
+                  <td class="acoes">
+                    <ng-container [ngTemplateOutlet]="acoesMenu" [ngTemplateOutletContext]="{ $implicit: item }" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
     }
   </section>
 
   <section class="table-block">
-    <h2>Cartões</h2>
+    <h2>Cartões <span class="secao-total">{{ totalCartoes() | currency: 'BRL' }}</span></h2>
 
     @if (cartoes().length === 0) {
       <p class="hint">Nenhuma fatura neste filtro.</p>
@@ -103,6 +109,7 @@
             <th>Vencimento</th>
             <th>Fatura</th>
             <th>Status</th>
+            <th>Tipo</th>
             <th>Ações</th>
           </tr>
         </thead>
@@ -111,6 +118,15 @@
             <tr>
               <td>
                 <div class="descricao">
+                  <button
+                    type="button"
+                    class="btn-expand"
+                    [attr.aria-expanded]="estaExpandido(item.id)"
+                    [attr.aria-label]="'Ver itens de ' + item.descricao"
+                    (click)="alternarCartao(item.id)"
+                  >
+                    {{ estaExpandido(item.id) ? '▾' : '▸' }}
+                  </button>
                   {{ item.descricao }}
                   @if (item.temNotaFiscal) {
                     <span class="clip" title="Nota fiscal anexada: {{ item.notaFiscalNome }}">📎</span>
@@ -123,12 +139,62 @@
               <td>{{ item.fonte }}</td>
               <td>{{ item.parcelas }}</td>
               <td>{{ item.dataVencimento ? (item.dataVencimento | date: 'dd/MM/yyyy') : '—' }}</td>
-              <td>{{ item.valor | currency: 'BRL' }}</td>
+              <td class="col-fatura">
+                {{ item.valor | currency: 'BRL' }}
+                @if (item.totalItens && item.restante) {
+                  <span class="badge-falta" [class.excesso]="item.restante < 0">
+                    {{ item.restante > 0
+                      ? 'falta ' + (item.restante | currency: 'BRL')
+                      : '+' + (-item.restante | currency: 'BRL') }}
+                  </span>
+                }
+              </td>
               <td><span class="badge" [class]="item.status.toLowerCase()">{{ statusLabel[item.status] }}</span></td>
+              <td>{{ tipoLabel[item.tipo] }}</td>
               <td class="acoes">
                 <ng-container [ngTemplateOutlet]="acoesMenu" [ngTemplateOutletContext]="{ $implicit: item }" />
               </td>
             </tr>
+
+            @if (estaExpandido(item.id)) {
+              <tr class="cartao-detalhe">
+                <td colspan="8">
+                  <p class="resumo-cartao">{{ item.resumoCartao }}</p>
+
+                  @if (item.itens && item.itens.length) {
+                    <table class="sub">
+                      <tbody>
+                        @for (sub of item.itens; track sub.id) {
+                          <tr>
+                            <td>
+                              <div class="descricao">
+                                {{ sub.descricao }}
+                                @if (sub.temNotaFiscal) {
+                                  <span class="clip" title="Nota fiscal anexada: {{ sub.notaFiscalNome }}">📎</span>
+                                }
+                              </div>
+                              @if (sub.observacao) {
+                                <div class="observacao">{{ sub.observacao }}</div>
+                              }
+                            </td>
+                            <td>{{ sub.parcelas }}</td>
+                            <td>{{ sub.valor | currency: 'BRL' }}</td>
+                            <td><span class="badge" [class]="sub.status.toLowerCase()">{{ statusLabel[sub.status] }}</span></td>
+                            <td class="acoes">
+                              <ng-container [ngTemplateOutlet]="acoesMenu" [ngTemplateOutletContext]="{ $implicit: sub }" />
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  }
+
+                  <button type="button" class="btn-add-item" (click)="abrirNovoItemCartao(item)">
+                    + adicionar item
+                  </button>
+                </td>
+              </tr>
+            }
           }
         </tbody>
       </table>
@@ -210,6 +276,7 @@
   <app-despesa-form
     [despesa]="despesaEmEdicao()"
     [mesPadrao]="mes()"
+    [cartaoPai]="cartaoPaiParaForm()"
     (salvar)="salvar($event)"
     (cancelar)="fecharForm()"
   />

@@ -9,15 +9,32 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { DespesaForm } from './despesa-form';
-import { Despesa, DespesaPayload, STATUS_LABEL, STATUS_OPCOES, StatusDespesa } from './despesa.model';
+import { SeletorMes } from '../../shared/seletor-mes';
+import { CartaoPaiRef, DespesaForm } from './despesa-form';
+import {
+  Despesa,
+  DespesaSubmit,
+  STATUS_LABEL,
+  STATUS_OPCOES,
+  StatusDespesa,
+  TIPO_LABEL,
+  TIPO_OPCOES,
+  TipoDespesa,
+} from './despesa.model';
 import { DespesaService } from './despesa.service';
 
 type FiltroStatus = 'TODOS' | StatusDespesa;
 
+interface GrupoTipo {
+  tipo: TipoDespesa;
+  label: string;
+  itens: Despesa[];
+  total: number;
+}
+
 @Component({
   selector: 'app-despesas-page',
-  imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, DespesaForm],
+  imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, DespesaForm, SeletorMes],
   templateUrl: './despesas-page.html',
   styleUrl: './despesas-page.scss',
 })
@@ -26,6 +43,7 @@ export class DespesasPage implements OnInit {
 
   readonly statusLabel = STATUS_LABEL;
   readonly statusOpcoes = STATUS_OPCOES;
+  readonly tipoLabel = TIPO_LABEL;
 
   readonly mes = signal('2026-08');
   readonly filtroStatus = signal<FiltroStatus>('TODOS');
@@ -36,6 +54,11 @@ export class DespesasPage implements OnInit {
 
   readonly mostrarForm = signal(false);
   readonly despesaEmEdicao = signal<Despesa | null>(null);
+  /** Preenchido quando o form está abrindo pra criar um item dentro de uma fatura. */
+  readonly cartaoPaiParaForm = signal<CartaoPaiRef | null>(null);
+
+  /** Ids das faturas de cartão com o detalhamento aberto. */
+  readonly cartoesExpandidos = signal<ReadonlySet<number>>(new Set());
 
   /** Linha (id da despesa) com o menu "···" aberto no momento; null = nenhum. */
   readonly openMenuId = signal<number | null>(null);
@@ -54,16 +77,39 @@ export class DespesasPage implements OnInit {
     return status === 'TODOS' ? lista : lista.filter((d) => d.status === status);
   });
 
-  readonly fixas = computed(() =>
+  private readonly fixas = computed(() =>
     this.despesasFiltradas()
       .filter((d) => d.categoria === 'FIXA')
       .sort((a, b) => a.descricao.localeCompare(b.descricao, 'pt-BR')),
   );
 
+  /** Fixas quebradas por tipo (Casa / Pessoal / Aleatório), cada grupo com
+   * seu subtotal. Todos os tipos aparecem sempre, mesmo zerados. */
+  readonly fixasPorTipo = computed<GrupoTipo[]>(() => {
+    const fixas = this.fixas();
+    return TIPO_OPCOES.map((tipo) => {
+      const itens = fixas.filter((d) => d.tipo === tipo);
+      return {
+        tipo,
+        label: this.tipoLabel[tipo],
+        itens,
+        total: itens.reduce((soma, d) => soma + d.valor, 0),
+      };
+    });
+  });
+
+  readonly totalFixas = computed(() =>
+    this.fixas().reduce((soma, d) => soma + d.valor, 0),
+  );
+
   readonly cartoes = computed(() =>
     this.despesasFiltradas()
-      .filter((d) => d.categoria === 'CARTAO')
+      .filter((d) => d.categoria === 'CARTAO' && !d.cartaoPaiId)
       .sort((a, b) => a.descricao.localeCompare(b.descricao, 'pt-BR')),
+  );
+
+  readonly totalCartoes = computed(() =>
+    this.cartoes().reduce((soma, d) => soma + d.valor, 0),
   );
 
   readonly totalMes = computed(() =>
@@ -89,26 +135,51 @@ export class DespesasPage implements OnInit {
 
   abrirNova(): void {
     this.despesaEmEdicao.set(null);
+    this.cartaoPaiParaForm.set(null);
     this.mostrarForm.set(true);
   }
 
   abrirEdicao(despesa: Despesa): void {
     this.fecharMenu();
     this.despesaEmEdicao.set(despesa);
+    this.cartaoPaiParaForm.set(null);
+    this.mostrarForm.set(true);
+  }
+
+  abrirNovoItemCartao(cartao: Despesa): void {
+    this.despesaEmEdicao.set(null);
+    this.cartaoPaiParaForm.set({
+      id: cartao.id,
+      nome: cartao.descricao,
+      mes: cartao.mesReferencia,
+    });
     this.mostrarForm.set(true);
   }
 
   fecharForm(): void {
     this.mostrarForm.set(false);
     this.despesaEmEdicao.set(null);
+    this.cartaoPaiParaForm.set(null);
   }
 
-  async salvar(payload: DespesaPayload): Promise<void> {
+  // --- expandir fatura de cartão ------------------------------------------
+
+  estaExpandido(id: number): boolean {
+    return this.cartoesExpandidos().has(id);
+  }
+
+  alternarCartao(id: number): void {
+    const atual = new Set(this.cartoesExpandidos());
+    atual.has(id) ? atual.delete(id) : atual.add(id);
+    this.cartoesExpandidos.set(atual);
+  }
+
+  async salvar(evento: DespesaSubmit): Promise<void> {
     const editando = this.despesaEmEdicao();
     if (editando) {
-      await this.service.atualizar(editando.id, payload);
+      await this.service.atualizar(editando.id, evento.dados, evento.escopo);
     } else {
-      await this.service.criar(payload);
+      await this.service.criar(evento.dados, evento.repetirMeses);
     }
     this.fecharForm();
     this.recarregar();

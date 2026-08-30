@@ -3,7 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Projeto, ProjetoPayload } from './projeto.model';
 
-const API_URL = 'http://localhost:8080/api/projetos';
+const API_URL = 'http://localhost:8081/api/projetos';
 
 @Injectable({ providedIn: 'root' })
 export class ProjetoService {
@@ -25,7 +25,7 @@ export class ProjetoService {
       const projetos = await firstValueFrom(this.http.get<Projeto[]>(API_URL));
       this._projetos.set(projetos);
     } catch {
-      this._erro.set('Não foi possível carregar os projetos. A API está no ar em localhost:8080?');
+      this._erro.set('Não foi possível carregar os projetos. A API está no ar em localhost:8081?');
     } finally {
       this._carregando.set(false);
     }

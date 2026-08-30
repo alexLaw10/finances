@@ -1,0 +1,25 @@
+<div class="seletor-mes">
+  <button type="button" class="passo" (click)="anterior()" aria-label="Mês anterior">‹</button>
+
+  <input
+    type="month"
+    class="campo"
+    [value]="mes()"
+    (change)="aoMudar($event)"
+    aria-label="Mês"
+  />
+
+  <button type="button" class="passo" (click)="proximo()" aria-label="Próximo mês">›</button>
+
+  @if (!ehMesAtual()) {
+    <button
+      type="button"
+      class="hoje"
+      (click)="irParaHoje()"
+      title="Voltar pro mês atual"
+      aria-label="Voltar pro mês atual"
+    >
+      •
+    </button>
+  }
+</div>

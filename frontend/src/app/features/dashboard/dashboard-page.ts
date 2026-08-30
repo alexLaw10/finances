@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OlhoToggle } from '../../shared/olho-toggle';
+import { SeletorMes } from '../../shared/seletor-mes';
 import { STATUS_LABEL } from '../despesas/despesa.model';
 import { Divida } from '../dividas/divida.model';
 import { DividaService } from '../dividas/divida.service';
@@ -20,7 +21,7 @@ function mesAtual(): string {
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [CurrencyPipe, DatePipe, RouterLink, PatrimonioForm, OlhoToggle],
+  imports: [CurrencyPipe, DatePipe, RouterLink, PatrimonioForm, OlhoToggle, SeletorMes],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
 })
